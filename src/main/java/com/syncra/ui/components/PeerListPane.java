@@ -19,7 +19,7 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
-import javafx.scene.shape.Circle;
+import javafx.scene.shape.Rectangle;
 
 import java.util.Collection;
 import java.util.Comparator;
@@ -30,14 +30,15 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
- * Left sidebar showing local peer identity, manual "Connect by IP" fallback,
- * and the live list of discovered LAN peers.
+ * Swiss-grid left sidebar showing local node metadata, manual IP connection,
+ * and the hairline-divided list of discovered LAN peers.
  */
 public final class PeerListPane extends VBox {
 
     private final ObservableList<Peer> peerItems = FXCollections.observableArrayList();
     private final ListView<Peer> peerListView = new ListView<>(peerItems);
-    private final Label discoveryStatusLabel = new Label("UDP Discovery Active");
+    private final Label peersKicker = new Label("02 / LAN PEERS (0)");
+    private final Label discoveryStatusLabel = new Label("UDP :45454 ACTIVE");
     private final BiConsumer<String, Integer> onManualConnect;
     private final Consumer<Peer> onPeerSelected;
 
@@ -51,23 +52,27 @@ public final class PeerListPane extends VBox {
         this.onManualConnect = Objects.requireNonNull(onManualConnect, "onManualConnect");
 
         getStyleClass().add("sidebar");
-        setSpacing(12);
-        setPrefWidth(290);
-        setMinWidth(250);
+        setSpacing(0);
+        setPrefWidth(300);
+        setMinWidth(260);
 
-        VBox identityCard = buildIdentityCard(config, listeningTcpPort);
+        VBox localNodeSection = buildLocalNodeSection(config, listeningTcpPort);
 
-        HBox headerRow = new HBox(8);
-        headerRow.setAlignment(Pos.CENTER_LEFT);
-        Label peersHeading = new Label("LAN Peers");
-        peersHeading.setStyle("-fx-font-weight: bold; -fx-font-size: 14px;");
-        HBox.setHgrow(peersHeading, Priority.ALWAYS);
+        HBox listHeader = new HBox(8);
+        listHeader.getStyleClass().add("sidebar-list-header");
+        listHeader.setAlignment(Pos.CENTER_LEFT);
+        peersKicker.getStyleClass().add("section-kicker");
+        HBox.setHgrow(peersKicker, Priority.ALWAYS);
 
-        Button connectByIpBtn = new Button("Connect by IP...");
+        Button connectByIpBtn = new Button("+ IP");
+        connectByIpBtn.getStyleClass().add("swiss-btn");
         connectByIpBtn.setOnAction(e -> showConnectByIpDialog());
-        headerRow.getChildren().addAll(peersHeading, connectByIpBtn);
+        listHeader.getChildren().addAll(peersKicker, connectByIpBtn);
 
-        peerListView.setPlaceholder(new Label("Listening for peers on LAN..."));
+        peerListView.getStyleClass().add("peer-list");
+        Label placeholder = new Label("Listening for LAN peers...");
+        placeholder.getStyleClass().add("muted-label");
+        peerListView.setPlaceholder(placeholder);
         peerListView.setCellFactory(lv -> new PeerCell());
         peerListView.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, selected) -> {
             if (selected != null) {
@@ -76,29 +81,34 @@ public final class PeerListPane extends VBox {
         });
         VBox.setVgrow(peerListView, Priority.ALWAYS);
 
-        getChildren().addAll(identityCard, headerRow, peerListView);
+        getChildren().addAll(localNodeSection, listHeader, peerListView);
     }
 
-    private VBox buildIdentityCard(NetworkConfig config, int listeningTcpPort) {
-        VBox card = new VBox(4);
-        card.getStyleClass().add("identity-card");
+    private VBox buildLocalNodeSection(NetworkConfig config, int listeningTcpPort) {
+        VBox section = new VBox(6);
+        section.getStyleClass().add("sidebar-section");
+
+        Label kicker = new Label("01 / LOCAL NODE");
+        kicker.getStyleClass().add("section-kicker");
 
         Label nameLabel = new Label(config.displayName());
-        nameLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 15px;");
+        nameLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 19px;");
 
         List<String> ips = NetworkInterfaceResolver.resolveLocalIpv4Addresses();
         String ipText = ips.isEmpty() ? "127.0.0.1" : String.join(", ", ips);
-        Label ipLabel = new Label("IP: " + ipText + "  |  TCP :" + listeningTcpPort);
-        ipLabel.getStyleClass().add("muted-label");
+        Label ipLabel = new Label(ipText + " · :" + listeningTcpPort);
+        ipLabel.getStyleClass().addAll("muted-label", "mono");
         ipLabel.setWrapText(true);
 
-        discoveryStatusLabel.getStyleClass().add("muted-label");
-        card.getChildren().addAll(nameLabel, ipLabel, discoveryStatusLabel);
-        return card;
+        discoveryStatusLabel.setText("UDP :" + config.discoveryPort() + " ACTIVE");
+        discoveryStatusLabel.getStyleClass().add("section-kicker");
+
+        section.getChildren().addAll(kicker, nameLabel, ipLabel, discoveryStatusLabel);
+        return section;
     }
 
     public void setDiscoveryStatusText(String text) {
-        discoveryStatusLabel.setText(text);
+        discoveryStatusLabel.setText(text.toUpperCase());
     }
 
     /**
@@ -111,6 +121,9 @@ public final class PeerListPane extends VBox {
                         .comparingInt((Peer p) -> statusRank(p.status()))
                         .thenComparing(Peer::displayName, String.CASE_INSENSITIVE_ORDER))
                 .toList();
+
+        long onlineCount = sorted.stream().filter(p -> p.status() != Peer.Status.OFFLINE).count();
+        peersKicker.setText("02 / LAN PEERS (" + onlineCount + ")");
 
         peerItems.setAll(sorted);
         if (selectedPeerId != null) {
@@ -134,24 +147,27 @@ public final class PeerListPane extends VBox {
     private void showConnectByIpDialog() {
         Dialog<ButtonType> dialog = new Dialog<>();
         dialog.setTitle("Connect by IP");
-        dialog.setHeaderText("Enter peer IP address and TCP port");
+        dialog.setHeaderText("Enter peer IPv4 address and TCP port");
 
         ButtonType connectBtnType = new ButtonType("Connect", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(connectBtnType, ButtonType.CANCEL);
 
         GridPane grid = new GridPane();
-        grid.setHgap(10);
-        grid.setVgap(10);
+        grid.setHgap(12);
+        grid.setVgap(12);
         grid.setPadding(new Insets(16));
 
         TextField hostField = new TextField("127.0.0.1");
+        hostField.getStyleClass().add("swiss-field");
         hostField.setPromptText("e.g. 192.168.43.12");
+
         TextField portField = new TextField(String.valueOf(NetworkConfig.DEFAULT_TCP_PORT));
+        portField.getStyleClass().add("swiss-field");
         portField.setPromptText("45455");
 
-        grid.add(new Label("Host / IP:"), 0, 0);
+        grid.add(new Label("HOST / IP"), 0, 0);
         grid.add(hostField, 1, 0);
-        grid.add(new Label("TCP Port:"), 0, 1);
+        grid.add(new Label("TCP PORT"), 0, 1);
         grid.add(portField, 1, 1);
         dialog.getDialogPane().setContent(grid);
 
@@ -179,24 +195,24 @@ public final class PeerListPane extends VBox {
                 setGraphic(null);
                 return;
             }
-            Circle dot = new Circle(5);
+            Rectangle marker = new Rectangle(6, 6);
             String dotClass = switch (peer.status()) {
                 case CONNECTED -> "status-dot-connected";
                 case ONLINE -> "status-dot-online";
                 case OFFLINE -> "status-dot-offline";
             };
-            dot.getStyleClass().add(dotClass);
+            marker.getStyleClass().add(dotClass);
 
             Label name = new Label(peer.displayName());
-            name.setStyle("-fx-font-weight: bold;");
+            name.setStyle("-fx-font-weight: bold; -fx-font-size: 15px;");
 
-            Label meta = new Label(peer.hostAddress() + ":" + peer.tcpPort() + " • " + peer.status());
-            meta.getStyleClass().add("muted-label");
+            Label meta = new Label(peer.hostAddress() + ":" + peer.tcpPort() + " · " + peer.status());
+            meta.getStyleClass().addAll("muted-label", "mono");
+            meta.setStyle("-fx-font-size: 13px;");
 
-            VBox textBox = new VBox(2, name, meta);
-            HBox row = new HBox(10, dot, textBox);
+            VBox textBox = new VBox(3, name, meta);
+            HBox row = new HBox(10, marker, textBox);
             row.setAlignment(Pos.CENTER_LEFT);
-            row.setPadding(new Insets(4, 2, 4, 2));
             setGraphic(row);
         }
     }

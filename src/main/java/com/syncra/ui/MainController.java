@@ -19,6 +19,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.shape.Rectangle;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -28,7 +29,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Coordinates the JavaFX UI components with {@link AppState}, {@link ConnectionManager},
+ * Coordinates the Swiss Minimalist JavaFX UI with {@link AppState}, {@link ConnectionManager},
  * and {@link FileTransferManager}, marshalling all background events via {@link Platform#runLater(Runnable)}.
  */
 public final class MainController {
@@ -38,7 +39,7 @@ public final class MainController {
     private final FileTransferManager fileTransferManager;
 
     private final BorderPane root = new BorderPane();
-    private final Label statusLabel = new Label("Ready (Offline LAN Mode)");
+    private final Label statusLabel = new Label("OFFLINE LAN · READY");
     private final PeerListPane peerListPane;
     private final ChatPane chatPane;
     private final EventBus.Subscription subscription;
@@ -61,23 +62,26 @@ public final class MainController {
         this.connectionManager = Objects.requireNonNull(connectionManager, "connectionManager");
         this.fileTransferManager = Objects.requireNonNull(fileTransferManager, "fileTransferManager");
 
-        // Top bar
-        HBox topBar = new HBox(14);
+        // Top bar (56px Swiss grid header)
+        HBox topBar = new HBox(12);
         topBar.getStyleClass().add("top-bar");
         topBar.setAlignment(Pos.CENTER_LEFT);
 
-        Label titleLabel = new Label("Syncra");
-        titleLabel.getStyleClass().add("app-title");
+        Rectangle brandMark = new Rectangle(8, 8);
+        brandMark.getStyleClass().add("brand-mark");
 
-        Label subtitle = new Label("P2P Encrypted LAN Chat & File Transfer");
-        subtitle.getStyleClass().add("muted-label");
+        Label titleLabel = new Label("SYNCRA");
+        titleLabel.getStyleClass().add("brand-title");
 
-        statusLabel.getStyleClass().add("muted-label");
+        Label subtitle = new Label("P2P ENCRYPTED LAN");
+        subtitle.getStyleClass().add("section-kicker");
+
+        statusLabel.getStyleClass().add("section-kicker");
         HBox spacer = new HBox();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        ThemeToggle themeToggle = new ThemeToggle();
-        topBar.getChildren().addAll(titleLabel, subtitle, spacer, statusLabel, themeToggle);
+        ThemeToggle themeToggle = new ThemeToggle(root);
+        topBar.getChildren().addAll(brandMark, titleLabel, subtitle, spacer, statusLabel, themeToggle);
 
         this.peerListPane = new PeerListPane(
                 config,
@@ -117,7 +121,7 @@ public final class MainController {
 
     private void onEvent(SyncraEvent event) {
         if (event instanceof SyncraEvent.PacketTraced) {
-            return; // Reserved for Phase 2 Network Inspector tab
+            return;
         }
         Platform.runLater(() -> {
             switch (event) {
@@ -133,11 +137,11 @@ public final class MainController {
                     if (selectedPeerId == null) {
                         selectedPeerId = e.peerId();
                     }
-                    statusLabel.setText("Encrypted session active (SAS: " + e.sasFingerprint() + ")");
+                    statusLabel.setText("SESSION ACTIVE · SAS " + e.sasFingerprint());
                     refreshAll();
                 }
                 case SyncraEvent.SessionClosed e -> {
-                    statusLabel.setText("Session closed: " + e.reason());
+                    statusLabel.setText("SESSION CLOSED · " + e.reason().toUpperCase());
                     refreshAll();
                 }
                 case SyncraEvent.MessageReceived e -> {
@@ -149,7 +153,7 @@ public final class MainController {
                     if (selectedPeerId == null) {
                         selectedPeerId = e.session().peerId();
                     }
-                    statusLabel.setText("Incoming file offer: " + e.session().fileName());
+                    statusLabel.setText("INCOMING OFFER · " + e.session().fileName());
                     refreshAll();
                 }
                 case SyncraEvent.FileTransferUpdated e -> {
@@ -185,12 +189,12 @@ public final class MainController {
     }
 
     private void connectToAddress(String host, int port) {
-        statusLabel.setText("Connecting to " + host + ":" + port + "...");
+        statusLabel.setText("CONNECTING · " + host + ":" + port);
         connectionManager.connectToPeer(host, port)
                 .whenComplete((conn, err) -> Platform.runLater(() -> {
                     if (err != null) {
                         Throwable cause = err.getCause() != null ? err.getCause() : err;
-                        statusLabel.setText("Connect failed: " + cause.getMessage());
+                        statusLabel.setText("CONNECT FAILED · " + cause.getMessage());
                     } else {
                         selectedPeerId = conn.getRemotePeerId();
                         refreshAll();
@@ -204,7 +208,7 @@ public final class MainController {
                 connectionManager.sendChatMessage(peer.peerId(), text);
                 Platform.runLater(this::refreshChatPane);
             } catch (Exception ex) {
-                Platform.runLater(() -> statusLabel.setText("Send failed: " + ex.getMessage()));
+                Platform.runLater(() -> statusLabel.setText("SEND FAILED · " + ex.getMessage()));
             }
         });
     }
@@ -215,7 +219,7 @@ public final class MainController {
                 fileTransferManager.offerFile(peer.peerId(), file);
                 Platform.runLater(this::refreshChatPane);
             } catch (Exception ex) {
-                Platform.runLater(() -> statusLabel.setText("File offer failed: " + ex.getMessage()));
+                Platform.runLater(() -> statusLabel.setText("FILE OFFER FAILED · " + ex.getMessage()));
             }
         });
     }
@@ -225,7 +229,7 @@ public final class MainController {
             try {
                 fileTransferManager.acceptTransfer(transferId);
             } catch (Exception ex) {
-                Platform.runLater(() -> statusLabel.setText("Accept failed: " + ex.getMessage()));
+                Platform.runLater(() -> statusLabel.setText("ACCEPT FAILED · " + ex.getMessage()));
             }
         });
     }
@@ -235,7 +239,7 @@ public final class MainController {
             try {
                 fileTransferManager.rejectTransfer(transferId);
             } catch (Exception ex) {
-                Platform.runLater(() -> statusLabel.setText("Reject failed: " + ex.getMessage()));
+                Platform.runLater(() -> statusLabel.setText("REJECT FAILED · " + ex.getMessage()));
             }
         });
     }

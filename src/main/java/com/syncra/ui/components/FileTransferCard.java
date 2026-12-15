@@ -17,8 +17,8 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * UI card displaying an outgoing or incoming chunked file transfer, its progress bar,
- * accept/reject actions, and SHA-256 verification badge.
+ * Swiss-grid file transfer card with sharp 0px borders, 4px progress track,
+ * accept/reject controls, and monospaced SHA-256 verification status.
  */
 public final class FileTransferCard extends VBox {
 
@@ -28,15 +28,26 @@ public final class FileTransferCard extends VBox {
             Consumer<UUID> onReject
     ) {
         getStyleClass().add("transfer-card");
-        setSpacing(6);
+        setSpacing(8);
+        setPrefWidth(380);
         setMaxWidth(420);
 
-        String dirLabel = session.direction() == Direction.OUTGOING ? "Sending" : "Receiving";
-        Label title = new Label(dirLabel + ": " + session.fileName() + " (" + formatBytes(session.totalBytes()) + ")");
-        title.setStyle("-fx-font-weight: bold;");
-        title.setWrapText(true);
+        HBox topRow = new HBox(8);
+        topRow.setAlignment(Pos.CENTER_LEFT);
+        Label dirKicker = new Label(session.direction() == Direction.OUTGOING ? "OUTGOING FILE" : "INCOMING FILE");
+        dirKicker.getStyleClass().add("section-kicker");
+        HBox.setHgrow(dirKicker, Priority.ALWAYS);
+
+        Label sizeLabel = new Label(formatBytes(session.totalBytes()));
+        sizeLabel.getStyleClass().addAll("section-kicker");
+        topRow.getChildren().addAll(dirKicker, sizeLabel);
+
+        Label fileNameLabel = new Label(session.fileName());
+        fileNameLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 15px;");
+        fileNameLabel.setWrapText(true);
 
         ProgressBar progressBar = new ProgressBar(session.progressFraction());
+        progressBar.getStyleClass().add("swiss-progress");
         progressBar.setMaxWidth(Double.MAX_VALUE);
 
         int pct = (int) Math.round(session.progressFraction() * 100.0);
@@ -47,21 +58,23 @@ public final class FileTransferCard extends VBox {
                 || session.status() == FileTransferSession.Status.FAILED) {
             statusLabel.getStyleClass().add("badge-corrupted");
         } else {
-            statusLabel.getStyleClass().add("muted-label");
+            statusLabel.getStyleClass().addAll("muted-label", "mono");
+            statusLabel.setStyle("-fx-font-size: 13px;");
         }
 
-        getChildren().addAll(title, progressBar, statusLabel);
+        getChildren().addAll(topRow, fileNameLabel, progressBar, statusLabel);
 
         if (session.direction() == Direction.INCOMING
                 && session.status() == FileTransferSession.Status.OFFERED) {
             Button acceptBtn = new Button("Accept");
-            acceptBtn.setDefaultButton(true);
+            acceptBtn.getStyleClass().add("swiss-btn-primary");
             acceptBtn.setOnAction(e -> onAccept.accept(session.transferId()));
 
             Button rejectBtn = new Button("Reject");
+            rejectBtn.getStyleClass().add("swiss-btn");
             rejectBtn.setOnAction(e -> onReject.accept(session.transferId()));
 
-            HBox actions = new HBox(8, acceptBtn, rejectBtn);
+            HBox actions = new HBox(8, rejectBtn, acceptBtn);
             actions.setAlignment(Pos.CENTER_RIGHT);
             getChildren().add(actions);
         } else if (session.status() == FileTransferSession.Status.VERIFIED && session.localPath() != null) {
@@ -70,13 +83,15 @@ public final class FileTransferCard extends VBox {
 
             if (session.sha256Hex() != null) {
                 String shortSha = session.sha256Hex().substring(0, Math.min(16, session.sha256Hex().length()));
-                Label shaLabel = new Label("SHA-256: " + shortSha + "...");
-                shaLabel.getStyleClass().add("muted-label");
+                Label shaLabel = new Label("SHA-256 · " + shortSha + "...");
+                shaLabel.getStyleClass().addAll("muted-label", "mono");
+                shaLabel.setStyle("-fx-font-size: 13px;");
                 HBox.setHgrow(shaLabel, Priority.ALWAYS);
                 footer.getChildren().add(shaLabel);
             }
 
             Button openFolderBtn = new Button("Open Folder");
+            openFolderBtn.getStyleClass().add("swiss-btn");
             openFolderBtn.setOnAction(e -> openParentFolder(session.localPath()));
             footer.getChildren().add(openFolderBtn);
             getChildren().add(footer);
@@ -86,14 +101,14 @@ public final class FileTransferCard extends VBox {
     private static String buildStatusText(FileTransferSession s, int pct) {
         return switch (s.status()) {
             case OFFERED -> s.direction() == Direction.INCOMING
-                    ? "Waiting for your approval..."
-                    : "Waiting for peer to accept...";
+                    ? "Awaiting your approval"
+                    : "Awaiting peer approval";
             case IN_PROGRESS -> formatBytes(s.transferredBytes()) + " / " + formatBytes(s.totalBytes()) + " (" + pct + "%)";
-            case VERIFYING -> "Verifying SHA-256 checksum...";
-            case VERIFIED -> "Verified ✓ (" + formatBytes(s.totalBytes()) + ")";
-            case CORRUPTED -> "Corrupted ✗ — SHA-256 mismatch (deleted)";
-            case REJECTED -> "Transfer rejected";
-            case FAILED -> "Transfer failed";
+            case VERIFYING -> "Verifying SHA-256 digest...";
+            case VERIFIED -> "VERIFIED · SHA-256 OK";
+            case CORRUPTED -> "CORRUPTED · SHA-256 MISMATCH";
+            case REJECTED -> "REJECTED";
+            case FAILED -> "FAILED";
         };
     }
 

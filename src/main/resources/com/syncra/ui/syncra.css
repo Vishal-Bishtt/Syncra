@@ -1,114 +1,303 @@
 .root {
-    -fx-font-family: "Segoe UI", "Inter", "System", sans-serif;
+    -swiss-bg: #FFFFFF;
+    -swiss-surface: #F7F7F5;
+    -swiss-ink: #111111;
+    -swiss-muted: #6E6E6A;
+    -swiss-border: #E4E4E0;
+    -swiss-accent: #D92B2B;
+    -swiss-ok: #15803D;
+    -swiss-out-bg: #111111;
+    -swiss-out-fg: #FFFFFF;
+
+    -fx-font-family: "Helvetica Neue", "Inter", "Segoe UI", sans-serif;
+    -fx-background-color: -swiss-bg;
+    -fx-text-fill: -swiss-ink;
 }
 
-.top-bar {
-    -fx-background-color: -color-bg-subtle;
-    -fx-border-color: transparent transparent -color-border-default transparent;
-    -fx-border-width: 0 0 1 0;
-    -fx-padding: 12 18 12 18;
+.root.swiss-dark {
+    -swiss-bg: #0D0D0D;
+    -swiss-surface: #151515;
+    -swiss-ink: #F2F2EF;
+    -swiss-muted: #8C8C87;
+    -swiss-border: #262624;
+    -swiss-accent: #EF4444;
+    -swiss-ok: #22C55E;
+    -swiss-out-bg: #F2F2EF;
+    -swiss-out-fg: #0D0D0D;
+
+    -fx-background-color: -swiss-bg;
+    -fx-text-fill: -swiss-ink;
 }
 
-.app-title {
-    -fx-font-size: 18px;
+.mono {
+    -fx-font-family: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace;
+}
+
+.section-kicker {
+    -fx-font-family: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace;
+    -fx-font-size: 12px;
     -fx-font-weight: bold;
+    -fx-text-fill: -swiss-muted;
 }
 
 .muted-label {
-    -fx-text-fill: -color-fg-muted;
-    -fx-font-size: 12px;
+    -fx-text-fill: -swiss-muted;
+    -fx-font-size: 14px;
+}
+
+/* --- Structural Layout Grid (1px Hairlines, Zero Shadows) --- */
+
+.top-bar {
+    -fx-background-color: -swiss-bg;
+    -fx-border-color: transparent transparent -swiss-border transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 0 24 0 24;
+    -fx-min-height: 62;
+    -fx-pref-height: 62;
+}
+
+.brand-mark {
+    -fx-fill: -swiss-accent;
+}
+
+.brand-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -swiss-ink;
 }
 
 .sidebar {
-    -fx-background-color: -color-bg-subtle;
-    -fx-border-color: transparent -color-border-default transparent transparent;
+    -fx-background-color: -swiss-surface;
+    -fx-border-color: transparent -swiss-border transparent transparent;
     -fx-border-width: 0 1 0 0;
-    -fx-padding: 14;
+    -fx-padding: 0;
 }
 
-.identity-card {
-    -fx-background-color: -color-bg-default;
-    -fx-border-color: -color-border-default;
-    -fx-border-radius: 8;
-    -fx-background-radius: 8;
-    -fx-padding: 12;
+.sidebar-section {
+    -fx-padding: 16;
+    -fx-border-color: transparent transparent -swiss-border transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.sidebar-list-header {
+    -fx-padding: 16 16 8 16;
 }
 
 .chat-header {
-    -fx-background-color: -color-bg-subtle;
-    -fx-border-color: transparent transparent -color-border-default transparent;
+    -fx-background-color: -swiss-bg;
+    -fx-border-color: transparent transparent -swiss-border transparent;
     -fx-border-width: 0 0 1 0;
-    -fx-padding: 12 18 12 18;
+    -fx-padding: 14 24 14 24;
+}
+
+.chat-feed-scroll {
+    -fx-background: -swiss-bg;
+    -fx-background-color: -swiss-bg;
+    -fx-border-width: 0;
+}
+
+.chat-feed-scroll > .viewport {
+    -fx-background-color: -swiss-bg;
 }
 
 .composer-bar {
-    -fx-background-color: -color-bg-subtle;
-    -fx-border-color: -color-border-default transparent transparent transparent;
+    -fx-background-color: -swiss-bg;
+    -fx-border-color: -swiss-border transparent transparent transparent;
     -fx-border-width: 1 0 0 0;
-    -fx-padding: 12 18 12 18;
+    -fx-padding: 16 24 16 24;
 }
 
-.msg-bubble-out {
-    -fx-background-color: -color-accent-emphasis;
-    -fx-background-radius: 12 12 2 12;
-    -fx-padding: 10 14 10 14;
-}
+/* --- Sharp Swiss Controls (0px Radius) --- */
 
-.msg-bubble-out .label {
-    -fx-text-fill: white;
-}
-
-.msg-bubble-in {
-    -fx-background-color: -color-bg-subtle;
-    -fx-border-color: -color-border-default;
-    -fx-border-radius: 12 12 12 2;
-    -fx-background-radius: 12 12 12 2;
-    -fx-padding: 10 14 10 14;
-}
-
-.msg-time {
-    -fx-font-size: 10px;
-    -fx-opacity: 0.75;
-}
-
-.sas-badge {
-    -fx-background-color: -color-accent-subtle;
-    -fx-border-color: -color-accent-emphasis;
-    -fx-border-radius: 12;
-    -fx-background-radius: 12;
-    -fx-padding: 4 10 4 10;
+.swiss-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: -swiss-ink;
+    -fx-border-color: -swiss-border;
+    -fx-border-width: 1;
+    -fx-border-radius: 0;
+    -fx-background-radius: 0;
+    -fx-padding: 7 14 7 14;
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
-    -fx-font-size: 12px;
+    -fx-cursor: hand;
+}
+
+.swiss-btn:hover {
+    -fx-border-color: -swiss-ink;
+    -fx-background-color: -swiss-surface;
+}
+
+.swiss-btn:disabled {
+    -fx-opacity: 0.4;
+}
+
+.swiss-btn-primary {
+    -fx-background-color: -swiss-ink;
+    -fx-text-fill: -swiss-bg;
+    -fx-border-color: -swiss-ink;
+    -fx-border-width: 1;
+    -fx-border-radius: 0;
+    -fx-background-radius: 0;
+    -fx-padding: 7 16 7 16;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.swiss-btn-primary:hover {
+    -fx-background-color: -swiss-accent;
+    -fx-border-color: -swiss-accent;
+    -fx-text-fill: #FFFFFF;
+}
+
+.swiss-btn-primary:disabled {
+    -fx-opacity: 0.35;
+}
+
+.swiss-field {
+    -fx-background-color: -swiss-bg;
+    -fx-text-fill: -swiss-ink;
+    -fx-prompt-text-fill: -swiss-muted;
+    -fx-border-color: -swiss-border;
+    -fx-border-width: 1;
+    -fx-border-radius: 0;
+    -fx-background-radius: 0;
+    -fx-padding: 8 12 8 12;
+    -fx-font-size: 15px;
+}
+
+.swiss-field:focused {
+    -fx-border-color: -swiss-accent;
+}
+
+/* --- Peer ListView --- */
+
+.peer-list {
+    -fx-background-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 0;
+}
+
+.peer-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -swiss-ink;
+    -fx-border-color: transparent transparent -swiss-border transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 12 16 12 13;
+}
+
+.peer-list .list-cell:hover {
+    -fx-background-color: -swiss-bg;
+}
+
+.peer-list .list-cell:selected {
+    -fx-background-color: -swiss-bg;
+    -fx-border-color: transparent transparent -swiss-border -swiss-accent;
+    -fx-border-width: 0 0 1 3;
+}
+
+.peer-list .list-cell:empty {
+    -fx-border-width: 0;
+    -fx-background-color: transparent;
 }
 
 .status-dot-connected {
-    -fx-fill: -color-success-fg;
+    -fx-fill: -swiss-ok;
 }
 
 .status-dot-online {
-    -fx-fill: -color-accent-emphasis;
+    -fx-fill: -swiss-accent;
 }
 
 .status-dot-offline {
-    -fx-fill: -color-fg-muted;
+    -fx-fill: -swiss-muted;
 }
 
+/* --- Messages & SAS Stamp --- */
+
+.msg-block-out {
+    -fx-background-color: -swiss-out-bg;
+    -fx-background-radius: 2;
+    -fx-padding: 12 16 12 16;
+}
+
+.msg-block-out .label {
+    -fx-text-fill: -swiss-out-fg;
+    -fx-font-size: 15px;
+}
+
+.msg-block-in {
+    -fx-background-color: -swiss-surface;
+    -fx-border-color: -swiss-border;
+    -fx-border-width: 1;
+    -fx-border-radius: 2;
+    -fx-background-radius: 2;
+    -fx-padding: 12 16 12 16;
+}
+
+.msg-block-in .label {
+    -fx-text-fill: -swiss-ink;
+    -fx-font-size: 15px;
+}
+
+.msg-time {
+    -fx-font-family: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace;
+    -fx-font-size: 12px;
+    -fx-text-fill: -swiss-muted;
+}
+
+.sas-stamp {
+    -fx-background-color: -swiss-surface;
+    -fx-text-fill: -swiss-ink;
+    -fx-border-color: -swiss-border -swiss-border -swiss-border -swiss-ok;
+    -fx-border-width: 1 1 1 3;
+    -fx-border-radius: 0;
+    -fx-background-radius: 0;
+    -fx-padding: 5 10 5 10;
+    -fx-font-family: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+/* --- File Transfer Card & 4px Progress Bar --- */
+
 .transfer-card {
-    -fx-background-color: -color-bg-subtle;
-    -fx-border-color: -color-border-default;
-    -fx-border-radius: 10;
-    -fx-background-radius: 10;
-    -fx-padding: 12 14 12 14;
+    -fx-background-color: -swiss-surface;
+    -fx-border-color: -swiss-border;
+    -fx-border-width: 1;
+    -fx-border-radius: 0;
+    -fx-background-radius: 0;
+    -fx-padding: 14 16 14 16;
+}
+
+.swiss-progress {
+    -fx-min-height: 4;
+    -fx-pref-height: 4;
+    -fx-max-height: 4;
+}
+
+.swiss-progress > .track {
+    -fx-background-color: -swiss-border;
+    -fx-background-radius: 0;
+    -fx-background-insets: 0;
+}
+
+.swiss-progress > .bar {
+    -fx-background-color: -swiss-accent;
+    -fx-background-radius: 0;
+    -fx-background-insets: 0;
 }
 
 .badge-verified {
-    -fx-text-fill: -color-success-fg;
+    -fx-text-fill: -swiss-ok;
+    -fx-font-family: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace;
     -fx-font-weight: bold;
-    -fx-font-size: 12px;
+    -fx-font-size: 13px;
 }
 
 .badge-corrupted {
-    -fx-text-fill: -color-danger-fg;
+    -fx-text-fill: -swiss-accent;
+    -fx-font-family: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace;
     -fx-font-weight: bold;
-    -fx-font-size: 12px;
+    -fx-font-size: 13px;
 }

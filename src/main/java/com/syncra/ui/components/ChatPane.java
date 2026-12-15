@@ -27,25 +27,28 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
- * Center chat and file-transfer workspace for the currently selected peer.
+ * Swiss-styled center workspace displaying the peer header (with 6-digit SAS stamp),
+ * chronological message blocks, file transfer cards, and sharp flat composer.
  */
 public final class ChatPane extends BorderPane {
 
     private static final DateTimeFormatter TIME_FMT =
             DateTimeFormatter.ofPattern("HH:mm:ss").withZone(ZoneId.systemDefault());
 
-    private final Label peerTitleLabel = new Label("No peer selected");
-    private final Label peerSubLabel = new Label("Select a peer on the left or use Connect by IP");
+    private final Label peerTitleLabel = new Label("NO ACTIVE SESSION");
+    private final Label peerSubLabel = new Label("Select a peer on the left or connect by IP");
     private final Label sasBadge = new Label();
     private final Button connectBtn = new Button("Connect");
 
-    private final VBox feedBox = new VBox(10);
+    private final VBox feedBox = new VBox(12);
     private final ScrollPane scrollPane = new ScrollPane(feedBox);
 
-    private final Button sendFileBtn = new Button("Send File");
+    private final Button sendFileBtn = new Button("Attach");
     private final TextField messageInput = new TextField();
     private final Button sendBtn = new Button("Send");
 
+    private final Consumer<UUID> onAcceptTransfer;
+    private final Consumer<UUID> onRejectTransfer;
     private Peer currentPeer;
 
     public ChatPane(
@@ -58,23 +61,25 @@ public final class ChatPane extends BorderPane {
         Objects.requireNonNull(onConnectPeer, "onConnectPeer");
         Objects.requireNonNull(onSendMessage, "onSendMessage");
         Objects.requireNonNull(onSendFile, "onSendFile");
-        Objects.requireNonNull(onAcceptTransfer, "onAcceptTransfer");
-        Objects.requireNonNull(onRejectTransfer, "onRejectTransfer");
+        this.onAcceptTransfer = Objects.requireNonNull(onAcceptTransfer, "onAcceptTransfer");
+        this.onRejectTransfer = Objects.requireNonNull(onRejectTransfer, "onRejectTransfer");
 
         // Header
         HBox header = new HBox(12);
         header.getStyleClass().add("chat-header");
         header.setAlignment(Pos.CENTER_LEFT);
 
-        peerTitleLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 16px;");
-        peerSubLabel.getStyleClass().add("muted-label");
-        VBox titleGroup = new VBox(2, peerTitleLabel, peerSubLabel);
+        peerTitleLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 19px;");
+        peerSubLabel.getStyleClass().addAll("muted-label", "mono");
+        peerSubLabel.setStyle("-fx-font-size: 13px;");
+        VBox titleGroup = new VBox(3, peerTitleLabel, peerSubLabel);
         HBox.setHgrow(titleGroup, Priority.ALWAYS);
 
-        sasBadge.getStyleClass().add("sas-badge");
+        sasBadge.getStyleClass().add("sas-stamp");
         sasBadge.setVisible(false);
         sasBadge.setManaged(false);
 
+        connectBtn.getStyleClass().add("swiss-btn-primary");
         connectBtn.setVisible(false);
         connectBtn.setManaged(false);
         connectBtn.setOnAction(e -> {
@@ -87,8 +92,9 @@ public final class ChatPane extends BorderPane {
         setTop(header);
 
         // Feed
-        feedBox.setPadding(new Insets(16));
+        feedBox.setPadding(new Insets(24));
         feedBox.setFillWidth(true);
+        scrollPane.getStyleClass().add("chat-feed-scroll");
         scrollPane.setFitToWidth(true);
         scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         setCenter(scrollPane);
@@ -98,7 +104,9 @@ public final class ChatPane extends BorderPane {
         composer.getStyleClass().add("composer-bar");
         composer.setAlignment(Pos.CENTER_LEFT);
 
-        messageInput.setPromptText("Type an encrypted message...");
+        sendFileBtn.getStyleClass().add("swiss-btn");
+        messageInput.getStyleClass().add("swiss-field");
+        messageInput.setPromptText("Write an encrypted message...");
         HBox.setHgrow(messageInput, Priority.ALWAYS);
 
         Runnable submit = () -> {
@@ -108,6 +116,7 @@ public final class ChatPane extends BorderPane {
                 onSendMessage.accept(currentPeer, text);
             }
         };
+        sendBtn.getStyleClass().add("swiss-btn-primary");
         sendBtn.setDefaultButton(true);
         sendBtn.setOnAction(e -> submit.run());
         messageInput.setOnAction(e -> submit.run());
@@ -128,12 +137,7 @@ public final class ChatPane extends BorderPane {
         setBottom(composer);
 
         setComposerEnabled(false);
-        this.onAcceptTransfer = onAcceptTransfer;
-        this.onRejectTransfer = onRejectTransfer;
     }
-
-    private final Consumer<UUID> onAcceptTransfer;
-    private final Consumer<UUID> onRejectTransfer;
 
     public void render(
             Peer peer,
@@ -145,29 +149,34 @@ public final class ChatPane extends BorderPane {
         feedBox.getChildren().clear();
 
         if (peer == null) {
-            peerTitleLabel.setText("No peer selected");
-            peerSubLabel.setText("Select a peer on the left or use Connect by IP");
+            peerTitleLabel.setText("NO ACTIVE SESSION");
+            peerSubLabel.setText("Select a discovered peer or use + IP");
             sasBadge.setVisible(false);
             sasBadge.setManaged(false);
             connectBtn.setVisible(false);
             connectBtn.setManaged(false);
             setComposerEnabled(false);
 
-            Label empty = new Label("Select a discovered peer to start an end-to-end encrypted chat.");
-            empty.getStyleClass().add("muted-label");
-            feedBox.getChildren().add(empty);
+            VBox emptyBox = new VBox(6);
+            emptyBox.setPadding(new Insets(48, 0, 0, 0));
+            Label emptyTitle = new Label("READY FOR ENCRYPTED P2P");
+            emptyTitle.getStyleClass().add("section-kicker");
+            Label emptySub = new Label("Choose a peer from the left sidebar to establish an X25519 + AES-256-GCM session.");
+            emptySub.getStyleClass().add("muted-label");
+            emptyBox.getChildren().addAll(emptyTitle, emptySub);
+            feedBox.getChildren().add(emptyBox);
             return;
         }
 
         peerTitleLabel.setText(peer.displayName());
-        peerSubLabel.setText(peer.hostAddress() + ":" + peer.tcpPort() + " • " + peer.status());
+        peerSubLabel.setText(peer.hostAddress() + ":" + peer.tcpPort() + " · " + peer.status());
 
         boolean isConnected = peer.status() == Peer.Status.CONNECTED;
         if (isConnected && sasFingerprint != null) {
             String formattedSas = sasFingerprint.length() == 6
                     ? sasFingerprint.substring(0, 3) + " " + sasFingerprint.substring(3)
                     : sasFingerprint;
-            sasBadge.setText("Encrypted • SAS: " + formattedSas);
+            sasBadge.setText("VERIFIED · SAS " + formattedSas);
             sasBadge.setVisible(true);
             sasBadge.setManaged(true);
         } else {
@@ -190,7 +199,6 @@ public final class ChatPane extends BorderPane {
             feedBox.getChildren().add(wrapper);
         }
 
-        // Scroll to bottom after layout
         scrollPane.layout();
         scrollPane.setVvalue(1.0);
     }
@@ -199,15 +207,18 @@ public final class ChatPane extends BorderPane {
         boolean outgoing = msg.direction() == Direction.OUTGOING;
         Label textLabel = new Label(msg.text());
         textLabel.setWrapText(true);
-        textLabel.setMaxWidth(420);
+        textLabel.setMaxWidth(440);
+
+        VBox block = new VBox(textLabel);
+        block.getStyleClass().add(outgoing ? "msg-block-out" : "msg-block-in");
 
         Label timeLabel = new Label(TIME_FMT.format(msg.timestamp()));
         timeLabel.getStyleClass().add("msg-time");
 
-        VBox bubble = new VBox(4, textLabel, timeLabel);
-        bubble.getStyleClass().add(outgoing ? "msg-bubble-out" : "msg-bubble-in");
+        VBox column = new VBox(4, block, timeLabel);
+        column.setAlignment(outgoing ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
 
-        HBox row = new HBox(bubble);
+        HBox row = new HBox(column);
         row.setAlignment(outgoing ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
         return row;
     }

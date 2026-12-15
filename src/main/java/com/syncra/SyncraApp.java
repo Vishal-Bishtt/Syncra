@@ -1,6 +1,6 @@
 package com.syncra;
 
-import atlantafx.base.theme.PrimerDark;
+import atlantafx.base.theme.PrimerLight;
 import com.syncra.config.NetworkConfig;
 import com.syncra.core.AppState;
 import com.syncra.core.EventBus;
@@ -30,7 +30,7 @@ public final class SyncraApp extends Application {
         String[] rawArgs = getParameters().getRaw().toArray(String[]::new);
         NetworkConfig config = NetworkConfig.fromArgs(rawArgs);
 
-        Application.setUserAgentStylesheet(new PrimerDark().getUserAgentStylesheet());
+        Application.setUserAgentStylesheet(new PrimerLight().getUserAgentStylesheet());
 
         EventBus eventBus = new EventBus();
         AppState appState = new AppState(eventBus);
