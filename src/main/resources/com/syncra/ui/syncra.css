@@ -1,0 +1,114 @@
+.root {
+    -fx-font-family: "Segoe UI", "Inter", "System", sans-serif;
+}
+
+.top-bar {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: transparent transparent -color-border-default transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 12 18 12 18;
+}
+
+.app-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.muted-label {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 12px;
+}
+
+.sidebar {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: transparent -color-border-default transparent transparent;
+    -fx-border-width: 0 1 0 0;
+    -fx-padding: 14;
+}
+
+.identity-card {
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 12;
+}
+
+.chat-header {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: transparent transparent -color-border-default transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 12 18 12 18;
+}
+
+.composer-bar {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: -color-border-default transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 12 18 12 18;
+}
+
+.msg-bubble-out {
+    -fx-background-color: -color-accent-emphasis;
+    -fx-background-radius: 12 12 2 12;
+    -fx-padding: 10 14 10 14;
+}
+
+.msg-bubble-out .label {
+    -fx-text-fill: white;
+}
+
+.msg-bubble-in {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 12 12 12 2;
+    -fx-background-radius: 12 12 12 2;
+    -fx-padding: 10 14 10 14;
+}
+
+.msg-time {
+    -fx-font-size: 10px;
+    -fx-opacity: 0.75;
+}
+
+.sas-badge {
+    -fx-background-color: -color-accent-subtle;
+    -fx-border-color: -color-accent-emphasis;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 4 10 4 10;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+}
+
+.status-dot-connected {
+    -fx-fill: -color-success-fg;
+}
+
+.status-dot-online {
+    -fx-fill: -color-accent-emphasis;
+}
+
+.status-dot-offline {
+    -fx-fill: -color-fg-muted;
+}
+
+.transfer-card {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 12 14 12 14;
+}
+
+.badge-verified {
+    -fx-text-fill: -color-success-fg;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+}
+
+.badge-corrupted {
+    -fx-text-fill: -color-danger-fg;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+}

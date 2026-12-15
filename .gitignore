@@ -1,0 +1,8 @@
+target/
+dist/
+.agents/
+.idea/
+*.iml
+.DS_Store
+*.syncra.part
+docs/PRESENTATION_CONTEXT.md
